@@ -1,0 +1,14 @@
+/target
+
+# Solutions; overrides a global `bin` ignore rule.
+!/src/bin/
+
+# Advent of Code asks not to publish puzzle inputs or puzzle text. Examples are
+# part of the puzzle text; answers are kept private as well.
+# .githooks/pre-commit blocks these even when added with `git add -f`.
+/data/inputs/
+/data/puzzles/
+/data/examples/
+/data/answers/
+
+.DS_Store

@@ -1,0 +1,3 @@
+# Shortcut for the helper in `xtask/`. Run `cargo aoc --help` for details.
+[alias]
+aoc = "run --quiet --package xtask --"

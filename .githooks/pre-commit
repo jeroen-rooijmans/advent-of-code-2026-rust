@@ -1,0 +1,14 @@
+#!/bin/sh
+# Refuses commits that would publish Advent of Code puzzle data: inputs, puzzle
+# text, examples or answers. .gitignore keeps them out, but `git add -f` does
+# not respect it. Enabled with: git config core.hooksPath .githooks
+
+blocked=$(git diff --cached --name-only --diff-filter=ACMR -- \
+    data/inputs data/puzzles data/examples data/answers)
+
+if [ -n "$blocked" ]; then
+    echo "Refusing to commit Advent of Code puzzle data:" >&2
+    echo "$blocked" | sed 's/^/  /' >&2
+    echo "Unstage it with: git rm --cached <file>" >&2
+    exit 1
+fi

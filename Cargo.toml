@@ -1,0 +1,51 @@
+[package]
+name = "aoc"
+description = "Advent of Code 2026"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
+
+[workspace]
+resolver = "3"
+members = ["xtask"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Pedantic lints that are mostly noise in puzzle code.
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_precision_loss = "allow"
+cast_sign_loss = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+# Debugging leftovers.
+dbg_macro = "warn"
+
+# `cargo aoc solve` builds with this: optimized, but integer overflow panics instead
+# of silently wrapping around (a classic source of wrong answers).
+[profile.release]
+overflow-checks = true
+
+# `--bench` builds with this: as fast as it gets.
+[profile.fast]
+inherits = "release"
+overflow-checks = false
+lto = "fat"
+codegen-units = 1
+panic = "abort"
