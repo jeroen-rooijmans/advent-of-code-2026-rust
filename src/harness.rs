@@ -5,6 +5,7 @@
 
 mod day;
 mod report;
+mod testing;
 
 use std::hint::black_box;
 use std::path::Path;
@@ -13,6 +14,7 @@ use std::{fs, io};
 
 pub use day::{DAYS, Day, ParseDayError, YEAR, data_dir, root_dir};
 pub use report::{Report, format_duration};
+pub use testing::{Example, assert_answer, assert_examples, example, example_answer, examples};
 
 /// When set, a puzzle binary prints [`Report`] lines instead of prose.
 pub const MACHINE_OUTPUT_ENV: &str = "AOC_MACHINE_OUTPUT";
@@ -23,8 +25,9 @@ const BENCH_BUDGET: Duration = Duration::from_secs(1);
 const BENCH_MAX_RUNS: u32 = 10_000;
 
 /// Turns a puzzle file into a binary that runs `part_one` and `part_two` on
-/// the day's input, and gives its tests `example(part)`,
-/// `example_answer(part)` and `assert_answer(answer, expected)` helpers.
+/// the day's input, and gives its tests `assert_examples(part, solve)`,
+/// `examples(part)`, `example(part)`, `example_answer(part)` and
+/// `assert_answer(answer, expected)` helpers.
 ///
 /// ```ignore
 /// aoc::solution!(3);
@@ -37,18 +40,24 @@ const BENCH_MAX_RUNS: u32 = 10_000;
 ///     use super::*;
 ///
 ///     #[test]
-///     fn part_one_example() {
-///         assert_answer(part_one(&example(1)), &example_answer(1));
+///     fn part_one_examples() {
+///         assert_examples(1, part_one);
 ///     }
 /// }
 /// ```
 ///
 /// Parts may return anything that implements [`Answer`]: `()` or `None` while
-/// unsolved, the answer itself once solved. `example(part)` loads the
-/// example for that part: `data/examples/DD-P.txt` when the part has its own
-/// example, else the shared `data/examples/DD.txt`. `example_answer(part)`
-/// reads the `partP = …` line from the matching `.answers` file. Both are git-ignored, so no puzzle data ends up in
-/// the source. Inputs and examples are passed without trailing newlines.
+/// unsolved, the answer itself once solved.
+///
+/// Examples live in `data/examples/` (git-ignored), so no puzzle data ends up
+/// in the source: `DD-P.txt` when part P has its own, else the shared
+/// `DD.txt`. One file can hold several examples, separated by a line that
+/// reads exactly `--- example ---`. The matching `.answers` file has a
+/// `partP-exampleN = …` line per answer; a bare `partP = …` is example 1.
+/// `examples(part)` returns every example with a filled-in answer for `part`,
+/// and `assert_examples(part, solve)` checks `solve` against all of them.
+/// `example(part)` and `example_answer(part)` give the first example only.
+/// Inputs and examples are passed without trailing newlines.
 #[macro_export]
 macro_rules! solution {
     ($day:literal) => {
@@ -59,14 +68,14 @@ macro_rules! solution {
             $crate::harness::run(DAY, part_one, part_two);
         }
 
-        /// The example input for `part`: `data/examples/DD-P.txt`, else
-        /// `data/examples/DD.txt`.
+        /// The first example input for `part`: `data/examples/DD-P.txt`,
+        /// else `data/examples/DD.txt`.
         #[cfg(test)]
         fn example(part: u8) -> String {
             $crate::harness::example(DAY, part)
         }
 
-        /// The example answer for `part`: the `partP = …` line of
+        /// The first example's answer for `part`: the `partP = …` line of
         /// `data/examples/DD-P.answers`, else `data/examples/DD.answers`.
         #[cfg(test)]
         #[track_caller]
@@ -80,6 +89,22 @@ macro_rules! solution {
         #[track_caller]
         fn assert_answer(answer: impl $crate::Answer, expected: &str) {
             $crate::harness::assert_answer(&answer, expected);
+        }
+
+        /// Every example with a filled-in answer for `part`, from
+        /// `data/examples/DD-P.txt`, else `data/examples/DD.txt`.
+        #[cfg(test)]
+        #[track_caller]
+        fn examples(part: u8) -> Vec<$crate::harness::Example> {
+            $crate::harness::examples(DAY, part)
+        }
+
+        /// Asserts that `solve` gives the expected answer on every example for
+        /// `part`; fails while the part is unsolved.
+        #[cfg(test)]
+        #[track_caller]
+        fn assert_examples<A: $crate::Answer>(part: u8, solve: impl Fn(&str) -> A) {
+            $crate::harness::assert_examples(DAY, part, solve);
         }
     };
 }
@@ -151,65 +176,6 @@ pub fn run<A: Answer, B: Answer>(
     print(measure(2, &input, part_two, bench));
 }
 
-/// Loads the example input for `part` of `day`: `DD-P.txt` when the part has
-/// its own example, else the shared `DD.txt`.
-///
-/// # Panics
-///
-/// When neither file can be read.
-pub fn example(day: Day, part: u8) -> String {
-    let path = day.example_path(own_example(day, part));
-    read_trimmed(&path).unwrap_or_else(|err| panic!("cannot read {}: {err}", path.display()))
-}
-
-/// The example answer for `part` of `day`: the `partP = …` line of
-/// `DD-P.answers` when `DD-P.txt` exists, else of `DD.answers`.
-///
-/// # Panics
-///
-/// When the file cannot be read or the answer is not filled in.
-#[track_caller]
-pub fn example_answer(day: Day, part: u8) -> String {
-    let path = day.example_answers_path(own_example(day, part));
-    let text = match fs::read_to_string(&path) {
-        Ok(text) => text,
-        Err(err) => panic!("cannot read {}: {err}", path.display()),
-    };
-    let key = format!("part{part}");
-    let answer = text
-        .lines()
-        .filter_map(|line| line.split_once('='))
-        .find(|(name, _)| name.trim() == key)
-        .map(|(_, answer)| answer.trim())
-        .filter(|answer| !answer.is_empty());
-    let Some(answer) = answer else {
-        panic!(
-            "fill in `{key} = <answer>` in {} with the example answer from the puzzle",
-            path.display()
-        );
-    };
-    answer.to_owned()
-}
-
-/// Asserts that `answer` is `expected`, with a clear message when the part
-/// returned no answer yet.
-///
-/// # Panics
-///
-/// When the answers differ or `answer` is `()` or `None`.
-#[track_caller]
-pub fn assert_answer(answer: &impl Answer, expected: &str) {
-    match answer.to_answer() {
-        Some(answer) => assert_eq!(answer, expected, "wrong answer"),
-        None => panic!("no answer yet (part returned `()` or `None`), expected {expected}"),
-    }
-}
-
-/// `Some(part)` when `DD-P.txt` exists, else `None` for the shared `DD.txt`.
-fn own_example(day: Day, part: u8) -> Option<u8> {
-    day.example_path(Some(part)).exists().then_some(part)
-}
-
 fn read_trimmed(path: &Path) -> io::Result<String> {
     let text = fs::read_to_string(path)?;
     Ok(text.trim_end_matches('\n').to_owned())
@@ -253,22 +219,5 @@ mod tests {
         assert_eq!(Some(42_u64).to_answer().as_deref(), Some("42"));
         assert_eq!((-7_i32).to_answer().as_deref(), Some("-7"));
         assert_eq!("abc".to_answer().as_deref(), Some("abc"));
-    }
-
-    #[test]
-    fn assert_answer_accepts_match() {
-        assert_answer(&Some(42_usize), "42");
-    }
-
-    #[test]
-    #[should_panic(expected = "wrong answer")]
-    fn assert_answer_rejects_mismatch() {
-        assert_answer(&41_usize, "42");
-    }
-
-    #[test]
-    #[should_panic(expected = "no answer yet")]
-    fn assert_answer_rejects_unsolved() {
-        assert_answer(&(), "42");
     }
 }
