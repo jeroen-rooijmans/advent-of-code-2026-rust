@@ -1,0 +1,9 @@
+title = "Dusty Shed"
+
+[part1]
+solved = true
+bench_nanos = 47649
+
+[part2]
+solved = true
+bench_nanos = 45756
