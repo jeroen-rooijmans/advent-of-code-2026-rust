@@ -19,12 +19,12 @@ mod tests {
     // Examples and their answers live in data/examples/ (git-ignored), never here.
 
     #[test]
-    fn part_one_example() {
-        assert_answer(part_one(&example(1)), &example_answer(1));
+    fn part_one_examples() {
+        assert_examples(1, part_one);
     }
 
     #[test]
-    fn part_two_example() {
-        assert_answer(part_two(&example(2)), &example_answer(2));
+    fn part_two_examples() {
+        assert_examples(2, part_two);
     }
 }

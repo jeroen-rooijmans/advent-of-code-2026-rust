@@ -1,4 +1,4 @@
-//! Pulling numbers and blocks out of puzzle text.
+//! Pulling numbers, blocks and symbols out of puzzle text.
 //!
 //! Import [`ParseExt`] and call its methods on any `&str` or `String`:
 //!
@@ -14,12 +14,23 @@
 //!
 //! Numbers are found by scanning for runs of ASCII digits, so the shape of
 //! the line does not matter: everything else separates them.
+//!
+//! Types written as one character, like a colour `r` or a direction `^`,
+//! implement [`FromByte`] so [`ParseExt::symbols`] can read a whole text of them.
 
 use std::any::type_name;
 use std::fmt::Display;
 use std::iter::FusedIterator;
 use std::marker::PhantomData;
 use std::str::FromStr;
+
+/// A type whose values are each written as one ASCII character, like a colour
+/// `r` or a direction `^`. Implement it to read text with
+/// [`ParseExt::symbols`].
+pub trait FromByte: Sized {
+    /// The value `byte` stands for, or `None` when it stands for none.
+    fn from_byte(byte: u8) -> Option<Self>;
+}
 
 /// Parsing helpers for puzzle text, implemented for `str`.
 pub trait ParseExt {
@@ -109,6 +120,33 @@ pub trait ParseExt {
     /// assert_eq!(found, ["a\nb", "c"]);
     /// ```
     fn paragraphs(&self) -> impl Iterator<Item = &str>;
+
+    /// Every byte of the text as a `T`, or `None` when any byte is not one,
+    /// so a part returning `Option` can use `?`. Whitespace counts too.
+    ///
+    /// ```
+    /// use aoc::parse::{FromByte, ParseExt};
+    ///
+    /// #[derive(Debug, PartialEq)]
+    /// enum Cell {
+    ///     Open,
+    ///     Wall,
+    /// }
+    ///
+    /// impl FromByte for Cell {
+    ///     fn from_byte(byte: u8) -> Option<Self> {
+    ///         match byte {
+    ///             b'.' => Some(Self::Open),
+    ///             b'#' => Some(Self::Wall),
+    ///             _ => None,
+    ///         }
+    ///     }
+    /// }
+    ///
+    /// assert_eq!("#.#".symbols(), Some(vec![Cell::Wall, Cell::Open, Cell::Wall]));
+    /// assert_eq!("#?".symbols::<Cell>(), None);
+    /// ```
+    fn symbols<T: FromByte>(&self) -> Option<Vec<T>>;
 }
 
 impl ParseExt for str {
@@ -138,6 +176,10 @@ impl ParseExt for str {
 
     fn paragraphs(&self) -> impl Iterator<Item = &str> {
         self.split("\n\n")
+    }
+
+    fn symbols<T: FromByte>(&self) -> Option<Vec<T>> {
+        self.bytes().map(T::from_byte).collect()
     }
 }
 
@@ -304,6 +346,34 @@ mod tests {
     fn digits_skip_other_characters() {
         assert_eq!("a1b23\n4".digits::<u8>().collect::<Vec<_>>(), [1, 2, 3, 4]);
         assert_eq!("907".digits::<usize>().rev().collect::<Vec<_>>(), [7, 0, 9]);
+    }
+
+    /// Made-up symbols: `<` and `>`.
+    #[derive(Debug, PartialEq)]
+    enum Turn {
+        Left,
+        Right,
+    }
+
+    impl FromByte for Turn {
+        fn from_byte(byte: u8) -> Option<Self> {
+            match byte {
+                b'<' => Some(Self::Left),
+                b'>' => Some(Self::Right),
+                _ => None,
+            }
+        }
+    }
+
+    #[test]
+    fn symbols_need_every_byte_to_parse() {
+        assert_eq!(
+            "<>>".symbols(),
+            Some(vec![Turn::Left, Turn::Right, Turn::Right])
+        );
+        assert_eq!("".symbols::<Turn>(), Some(vec![]));
+        assert_eq!("<x>".symbols::<Turn>(), None);
+        assert_eq!("<\n>".symbols::<Turn>(), None);
     }
 
     #[test]
