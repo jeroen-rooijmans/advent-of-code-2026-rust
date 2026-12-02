@@ -23,20 +23,31 @@ const BENCH_BUDGET: Duration = Duration::from_secs(1);
 const BENCH_MAX_RUNS: u32 = 10_000;
 
 /// Turns a puzzle file into a binary that runs `part_one` and `part_two` on
-/// the day's input, and gives its tests `example(n)` and
-/// `example_answer(n, part)` helpers.
+/// the day's input, and gives its tests `example(part)`,
+/// `example_answer(part)` and `assert_answer(answer, expected)` helpers.
 ///
 /// ```ignore
 /// aoc::solution!(3);
 ///
-/// fn part_one(input: &str) -> Option<u64> { … }
-/// fn part_two(input: &str) -> Option<u64> { … }
+/// fn part_one(input: &str) -> usize { … }
+/// fn part_two(_input: &str) -> Option<usize> { None } // not solved yet
+///
+/// #[cfg(test)]
+/// mod tests {
+///     use super::*;
+///
+///     #[test]
+///     fn part_one_example() {
+///         assert_answer(part_one(&example(1)), &example_answer(1));
+///     }
+/// }
 /// ```
 ///
-/// Parts may return anything that implements [`Answer`]. `example(n)` loads
-/// `data/examples/DD-n.txt`, or `data/examples/DD.txt` when that file does not
-/// exist. `example_answer(n, part)` reads the expected answer from the
-/// matching `.answers` file. Both are git-ignored, so no puzzle data ends up in
+/// Parts may return anything that implements [`Answer`]: `()` or `None` while
+/// unsolved, the answer itself once solved. `example(part)` loads the
+/// example for that part: `data/examples/DD-P.txt` when the part has its own
+/// example, else the shared `data/examples/DD.txt`. `example_answer(part)`
+/// reads the `partP = …` line from the matching `.answers` file. Both are git-ignored, so no puzzle data ends up in
 /// the source. Inputs and examples are passed without trailing newlines.
 #[macro_export]
 macro_rules! solution {
@@ -48,23 +59,36 @@ macro_rules! solution {
             $crate::harness::run(DAY, part_one, part_two);
         }
 
-        /// Loads example `n`: `data/examples/DD-n.txt`, else `data/examples/DD.txt`.
+        /// The example input for `part`: `data/examples/DD-P.txt`, else
+        /// `data/examples/DD.txt`.
         #[cfg(test)]
-        fn example(n: u8) -> String {
-            $crate::harness::example(DAY, n)
+        fn example(part: u8) -> String {
+            $crate::harness::example(DAY, part)
         }
 
-        /// The expected answer to `part` for example `n`, from
-        /// `data/examples/DD-n.answers`, else `data/examples/DD.answers`.
+        /// The example answer for `part`: the `partP = …` line of
+        /// `data/examples/DD-P.answers`, else `data/examples/DD.answers`.
         #[cfg(test)]
         #[track_caller]
-        fn example_answer(n: u8, part: u8) -> String {
-            $crate::harness::example_answer(DAY, n, part)
+        fn example_answer(part: u8) -> String {
+            $crate::harness::example_answer(DAY, part)
+        }
+
+        /// Asserts that a part's `answer` is `expected`; fails while the part
+        /// is unsolved.
+        #[cfg(test)]
+        #[track_caller]
+        fn assert_answer(answer: impl $crate::Answer, expected: &str) {
+            $crate::harness::assert_answer(&answer, expected);
         }
     };
 }
 
 /// A value a puzzle part can return. `()` and `None` mean "not solved yet".
+///
+/// A solved part returns its answer directly, like `usize`. Returning
+/// `Option<T>` is only worth it when the part wants `?` inside; `None` then
+/// shows up as "unsolved".
 pub trait Answer {
     /// The answer as it would be submitted, or `None` when there is none yet.
     fn to_answer(&self) -> Option<String>;
@@ -127,25 +151,26 @@ pub fn run<A: Answer, B: Answer>(
     print(measure(2, &input, part_two, bench));
 }
 
-/// Loads example `n` for `day`: `DD-n.txt`, falling back to `DD.txt`.
+/// Loads the example input for `part` of `day`: `DD-P.txt` when the part has
+/// its own example, else the shared `DD.txt`.
 ///
 /// # Panics
 ///
 /// When neither file can be read.
-pub fn example(day: Day, n: u8) -> String {
-    let path = day.example_path(example_number(day, n));
+pub fn example(day: Day, part: u8) -> String {
+    let path = day.example_path(own_example(day, part));
     read_trimmed(&path).unwrap_or_else(|err| panic!("cannot read {}: {err}", path.display()))
 }
 
-/// The expected answer to `part` for example `n` of `day`: the `partP = …`
-/// line of `DD-n.answers` when `DD-n.txt` exists, else of `DD.answers`.
+/// The example answer for `part` of `day`: the `partP = …` line of
+/// `DD-P.answers` when `DD-P.txt` exists, else of `DD.answers`.
 ///
 /// # Panics
 ///
 /// When the file cannot be read or the answer is not filled in.
 #[track_caller]
-pub fn example_answer(day: Day, n: u8, part: u8) -> String {
-    let path = day.example_answers_path(example_number(day, n));
+pub fn example_answer(day: Day, part: u8) -> String {
+    let path = day.example_answers_path(own_example(day, part));
     let text = match fs::read_to_string(&path) {
         Ok(text) => text,
         Err(err) => panic!("cannot read {}: {err}", path.display()),
@@ -166,9 +191,23 @@ pub fn example_answer(day: Day, n: u8, part: u8) -> String {
     answer.to_owned()
 }
 
-/// `Some(n)` when `DD-n.txt` exists, else `None` for the shared `DD.txt`.
-fn example_number(day: Day, n: u8) -> Option<u8> {
-    day.example_path(Some(n)).exists().then_some(n)
+/// Asserts that `answer` is `expected`, with a clear message when the part
+/// returned no answer yet.
+///
+/// # Panics
+///
+/// When the answers differ or `answer` is `()` or `None`.
+#[track_caller]
+pub fn assert_answer(answer: &impl Answer, expected: &str) {
+    match answer.to_answer() {
+        Some(answer) => assert_eq!(answer, expected, "wrong answer"),
+        None => panic!("no answer yet (part returned `()` or `None`), expected {expected}"),
+    }
+}
+
+/// `Some(part)` when `DD-P.txt` exists, else `None` for the shared `DD.txt`.
+fn own_example(day: Day, part: u8) -> Option<u8> {
+    day.example_path(Some(part)).exists().then_some(part)
 }
 
 fn read_trimmed(path: &Path) -> io::Result<String> {
@@ -214,5 +253,22 @@ mod tests {
         assert_eq!(Some(42_u64).to_answer().as_deref(), Some("42"));
         assert_eq!((-7_i32).to_answer().as_deref(), Some("-7"));
         assert_eq!("abc".to_answer().as_deref(), Some("abc"));
+    }
+
+    #[test]
+    fn assert_answer_accepts_match() {
+        assert_answer(&Some(42_usize), "42");
+    }
+
+    #[test]
+    #[should_panic(expected = "wrong answer")]
+    fn assert_answer_rejects_mismatch() {
+        assert_answer(&41_usize, "42");
+    }
+
+    #[test]
+    #[should_panic(expected = "no answer yet")]
+    fn assert_answer_rejects_unsolved() {
+        assert_answer(&(), "42");
     }
 }

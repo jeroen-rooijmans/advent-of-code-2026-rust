@@ -5,8 +5,8 @@ Solutions to [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
 <!-- progress:start -->
 | Day | Puzzle | Stars | Runtime |
 | --: | :-- | :-: | --: |
-| 1 |  |  |  |
-| 2 |  |  |  |
+| 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐⭐ | 93.4 µs |
+| 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) |  |  |
 | 3 |  |  |  |
 | 4 |  |  |  |
 | 5 |  |  |  |
@@ -17,7 +17,7 @@ Solutions to [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
 | 10 |  |  |  |
 | 11 |  |  |  |
 | 12 |  |  |  |
-| | **Total** | **0** | **0 ns** |
+| | **Total** | **2** | **93.4 µs** |
 <!-- progress:end -->
 
 ## Daily routine
@@ -52,7 +52,7 @@ cargo aoc solve --submit 2
 src/lib.rs           reusable components: `use aoc::...`
 src/harness.rs       aoc::solution!, runner, timing (shared with xtask)
 src/bin/DD.rs        one puzzle per file, created by `cargo aoc scaffold`
-data/examples/DD.txt example input; `example(n)` in tests loads DD-n.txt, else DD.txt (git-ignored)
+data/examples/DD.txt example input; `example(part)` in tests loads DD-P.txt, else DD.txt (git-ignored)
 data/examples/DD.answers  expected example answers, `part1 = …` (git-ignored)
 data/inputs/DD.txt   personal puzzle input (git-ignored)
 data/puzzles/DD.md   puzzle text as Markdown (git-ignored)
@@ -67,21 +67,25 @@ A puzzle file looks like this:
 ```rust
 aoc::solution!(3);
 
-fn part_one(input: &str) -> Option<u64> { ... }
-fn part_two(input: &str) -> Option<u64> { ... }
+fn part_one(input: &str) -> usize { ... }
+fn part_two(_input: &str) -> Option<usize> { None }
 ```
 
 Parts may return any integer, `String`, `&str`, `char`, or an `Option` of
-those. `None` means the part is not solved yet. Inputs and examples are passed
-without trailing newlines. Scaffolded tests compare with `example_answer(n, part)`,
-which fails until you fill in `data/examples/DD.answers`:
+those. New puzzles start as `Option<usize>` returning `None`, which means "not
+solved yet". Once solved, return the answer itself; keep the `Option` only to
+use `?` inside the part. Inputs and examples are passed without trailing
+newlines. Scaffolded tests call
+`assert_answer(part_one(&example(1)), &example_answer(1))`, which fails
+until you fill in `data/examples/DD.answers`:
 
 ```text
 part1 = 42
 part2 = 1337
 ```
 
-A part with its own example goes in `DD-2.txt` with answers in `DD-2.answers`.
+When part 2 has its own example, put it in `DD-2.txt` with its answer in
+`DD-2.answers`; `example(2)` and `example_answer(2)` pick those up.
 
 ## Setup
 

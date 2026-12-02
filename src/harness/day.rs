@@ -65,18 +65,19 @@ impl Day {
         data_dir().join(format!("inputs/{self}.txt"))
     }
 
-    /// `data/examples/DD.txt`, or `data/examples/DD-n.txt` for `Some(n)` (not committed)
-    pub fn example_path(self, n: Option<u8>) -> PathBuf {
-        match n {
-            Some(n) => data_dir().join(format!("examples/{self}-{n}.txt")),
+    /// `data/examples/DD.txt`, or `data/examples/DD-P.txt` for a part with its
+    /// own example, `Some(P)` (not committed)
+    pub fn example_path(self, part: Option<u8>) -> PathBuf {
+        match part {
+            Some(part) => data_dir().join(format!("examples/{self}-{part}.txt")),
             None => data_dir().join(format!("examples/{self}.txt")),
         }
     }
 
     /// Expected answers for [`example_path`](Self::example_path):
-    /// `data/examples/DD.answers`, or `data/examples/DD-n.answers` (not committed)
-    pub fn example_answers_path(self, n: Option<u8>) -> PathBuf {
-        self.example_path(n).with_extension("answers")
+    /// `data/examples/DD.answers`, or `data/examples/DD-P.answers` (not committed)
+    pub fn example_answers_path(self, part: Option<u8>) -> PathBuf {
+        self.example_path(part).with_extension("answers")
     }
 
     /// `data/puzzles/DD.md` (not committed)
