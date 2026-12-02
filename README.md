@@ -6,7 +6,7 @@ Solutions to [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
 | Day | Puzzle | Stars | Runtime |
 | --: | :-- | :-: | --: |
 | 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐⭐ | 93.4 µs |
-| 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) |  |  |
+| 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | ⭐⭐ | 4.9 µs |
 | 3 |  |  |  |
 | 4 |  |  |  |
 | 5 |  |  |  |
@@ -17,7 +17,7 @@ Solutions to [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
 | 10 |  |  |  |
 | 11 |  |  |  |
 | 12 |  |  |  |
-| | **Total** | **2** | **93.4 µs** |
+| | **Total** | **4** | **98.3 µs** |
 <!-- progress:end -->
 
 ## Daily routine
@@ -52,8 +52,8 @@ cargo aoc solve --submit 2
 src/lib.rs           reusable components: `use aoc::...`
 src/harness.rs       aoc::solution!, runner, timing (shared with xtask)
 src/bin/DD.rs        one puzzle per file, created by `cargo aoc scaffold`
-data/examples/DD.txt example input; `example(part)` in tests loads DD-P.txt, else DD.txt (git-ignored)
-data/examples/DD.answers  expected example answers, `part1 = …` (git-ignored)
+data/examples/DD.txt example input(s), separated by `--- example ---` lines (git-ignored)
+data/examples/DD.answers  expected example answers, `part1 = …` or `part1-example2 = …` (git-ignored)
 data/inputs/DD.txt   personal puzzle input (git-ignored)
 data/puzzles/DD.md   puzzle text as Markdown (git-ignored)
 data/answers/DD.toml accepted and rejected answers (git-ignored)
@@ -75,8 +75,7 @@ Parts may return any integer, `String`, `&str`, `char`, or an `Option` of
 those. New puzzles start as `Option<usize>` returning `None`, which means "not
 solved yet". Once solved, return the answer itself; keep the `Option` only to
 use `?` inside the part. Inputs and examples are passed without trailing
-newlines. Scaffolded tests call
-`assert_answer(part_one(&example(1)), &example_answer(1))`, which fails
+newlines. Scaffolded tests call `assert_examples(1, part_one)`, which fails
 until you fill in `data/examples/DD.answers`:
 
 ```text
@@ -84,8 +83,23 @@ part1 = 42
 part2 = 1337
 ```
 
-When part 2 has its own example, put it in `DD-2.txt` with its answer in
-`DD-2.answers`; `example(2)` and `example_answer(2)` pick those up.
+Puzzles often have several examples. Put them all in `DD.txt`, separated by a
+line that reads exactly `--- example ---`, and number their answers:
+
+```text
+part1-example1 = 42
+part1-example2 = 7
+part2-example2 = 1337
+```
+
+A bare `part1` is the same as `part1-example1`. `assert_examples(part, solve)`
+runs every example with a filled-in answer for that part and lists each one
+that fails. When part 2 has its own examples, put them in `DD-2.txt` with their
+answers in `DD-2.answers`.
+
+For a custom loop, `examples(part)` returns the same examples as
+`Example { number, input, answer }`. `example(part)` and `example_answer(part)`
+give the first example only.
 
 ## Setup
 

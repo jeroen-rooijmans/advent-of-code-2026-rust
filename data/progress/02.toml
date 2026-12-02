@@ -1,0 +1,9 @@
+title = "Fulminating Farmland"
+
+[part1]
+solved = true
+bench_nanos = 2564
+
+[part2]
+solved = true
+bench_nanos = 2374
