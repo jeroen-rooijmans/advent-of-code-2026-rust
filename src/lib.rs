@@ -5,10 +5,13 @@
 //! - [`solution!`] turns a puzzle file into a runnable binary; the plumbing
 //!   behind it lives in [`harness`].
 //! - [`parse`] pulls numbers and blocks out of puzzle text.
+//! - [`point`] and [`grid`] hold positions and rectangles of cells.
 //! - Reusable puzzle building blocks (grids, parsing, graph search, …) get
 //!   their own module here once a second puzzle needs them.
 
+pub mod grid;
 pub mod harness;
 pub mod parse;
+pub mod point;
 
 pub use harness::{Answer, Day};

@@ -24,6 +24,8 @@ use std::iter::FusedIterator;
 use std::marker::PhantomData;
 use std::str::FromStr;
 
+use itertools::Itertools;
+
 /// A type whose values are each written as one ASCII character, like a colour
 /// `r` or a direction `^`. Implement it to read text with
 /// [`ParseExt::symbols`].
@@ -245,14 +247,11 @@ impl FusedIterator for NumberTexts<'_> {}
 
 #[track_caller]
 fn array<T: FromStr<Err: Display>, const N: usize>(text: &str, signed: bool) -> [T; N] {
-    let mut texts = NumberTexts { rest: text, signed };
-    let numbers: [&str; N] = std::array::from_fn(|_| texts.next().unwrap_or_default());
-    // Number texts are never empty, so empty slots mean too few numbers.
-    let found = numbers.iter().filter(|number| !number.is_empty()).count() + texts.count();
-    assert!(
-        found == N,
-        "expected {N} numbers, found {found} in {text:?}"
-    );
+    let Some(numbers) = NumberTexts { rest: text, signed }.collect_array::<N>() else {
+        // Panic here, not in a closure, so `#[track_caller]` reports the caller.
+        let found = NumberTexts { rest: text, signed }.count();
+        panic!("expected {N} numbers, found {found} in {text:?}");
+    };
     numbers.map(parse)
 }
 
