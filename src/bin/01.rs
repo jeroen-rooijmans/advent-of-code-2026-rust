@@ -49,7 +49,7 @@ fn part_two(input: &str) -> usize {
 mod tests {
     use super::*;
 
-    // Examples and their answers live in data/examples/, never here.
+    // Examples and their answers live in data/examples/ (git-ignored), never here.
 
     /// Made-up input: 3 appears three times, 2 twice, 1 and 4 once.
     const COUNTS: &str = "4\n3\n2\n3\n1\n2\n3";
