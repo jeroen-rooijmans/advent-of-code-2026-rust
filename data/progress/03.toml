@@ -1,0 +1,9 @@
+title = "Foggy Forest"
+
+[part1]
+solved = true
+bench_nanos = 72092
+
+[part2]
+solved = true
+bench_nanos = 1474950
