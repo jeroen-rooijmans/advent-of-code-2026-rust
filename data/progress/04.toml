@@ -1,0 +1,9 @@
+title = "Perilous Pier"
+
+[part1]
+solved = true
+bench_nanos = 312445
+
+[part2]
+solved = true
+bench_nanos = 1751485

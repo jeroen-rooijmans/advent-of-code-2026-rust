@@ -8,7 +8,7 @@ Solutions to [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
 | 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐⭐ | 93.4 µs |
 | 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | ⭐⭐ | 4.9 µs |
 | 3 | [Foggy Forest](https://adventofcode.com/2026/day/3) | ⭐⭐ | 1.5 ms |
-| 4 |  |  |  |
+| 4 | [Perilous Pier](https://adventofcode.com/2026/day/4) | ⭐⭐ | 2.1 ms |
 | 5 |  |  |  |
 | 6 |  |  |  |
 | 7 |  |  |  |
@@ -17,7 +17,7 @@ Solutions to [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
 | 10 |  |  |  |
 | 11 |  |  |  |
 | 12 |  |  |  |
-| | **Total** | **6** | **1.6 ms** |
+| | **Total** | **8** | **3.7 ms** |
 <!-- progress:end -->
 
 ## Daily routine
