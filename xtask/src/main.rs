@@ -135,13 +135,14 @@ fn scaffold(day: Day) -> Result<()> {
         println!("Created {}", relative(&path));
     }
 
+    let per_part = has_per_part_examples(day);
     let example = day.example_path(None);
-    if !example.exists() {
+    if !per_part && !example.exists() {
         write(&example, "")?;
         println!("Created {} (paste the example here)", relative(&example));
     }
     let answers = day.example_answers_path(None);
-    if !answers.exists() {
+    if !per_part && !answers.exists() {
         write(&answers, "part1 =\npart2 =\n")?;
         println!(
             "Created {} (fill in the example answers)",
@@ -179,7 +180,8 @@ fn download(client: &Client, day: Day) -> Result<()> {
     println!("Saved puzzle text to {}", relative(&day.puzzle_path()));
 
     let example = day.example_path(None);
-    let example_missing = fs::read_to_string(&example).map_or(true, |s| s.trim().is_empty());
+    let example_missing = !has_per_part_examples(day)
+        && fs::read_to_string(&example).map_or(true, |s| s.trim().is_empty());
     if let Some(code) = &puzzle.example
         && example_missing
     {
@@ -356,6 +358,12 @@ fn record_runtimes(progress: &mut Progress, reports: &[Report]) {
         let nanos = u64::try_from(report.elapsed.as_nanos()).ok();
         progress.part_mut(report.part).bench_nanos = report.answer.as_ref().and(nanos);
     }
+}
+
+/// Whether `day` has its own example for a part (`DD-1.txt` or `DD-2.txt`),
+/// in which case the shared `DD.txt` is neither created nor filled in.
+fn has_per_part_examples(day: Day) -> bool {
+    (1..=2).any(|part| day.example_path(Some(part)).exists())
 }
 
 /// `Day 3: Title`, or `Day 3` while the title is unknown.
