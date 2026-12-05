@@ -1,0 +1,9 @@
+title = "Rhythmic Factory"
+
+[part1]
+solved = true
+bench_nanos = 7169
+
+[part2]
+solved = true
+bench_nanos = 1263816
