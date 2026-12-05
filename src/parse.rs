@@ -22,7 +22,7 @@ use std::any::type_name;
 use std::fmt::Display;
 use std::iter::FusedIterator;
 use std::marker::PhantomData;
-use std::str::FromStr;
+pub use std::str::FromStr;
 
 use itertools::Itertools;
 
