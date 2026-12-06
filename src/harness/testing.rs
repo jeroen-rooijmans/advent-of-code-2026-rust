@@ -5,12 +5,14 @@
 //! own. One file can hold several examples, separated by a line that reads
 //! exactly `--- example ---`. The matching `.answers` file has a
 //! `partP-exampleN = …` line per answer; a bare `partP = …` is example 1.
+//! Parameters for the examples come from the `.params` file next to the
+//! example file, as described in [`params`](super::params).
 
 use std::collections::BTreeMap;
 use std::fs;
 use std::mem;
 
-use super::{Answer, Day, read_trimmed};
+use super::{Answer, Day, Params, Part, params, read_trimmed};
 
 /// The line between two examples in an example file.
 const EXAMPLE_SEPARATOR: &str = "--- example ---";
@@ -22,6 +24,8 @@ pub struct Example {
     pub number: usize,
     /// The example input, without leading or trailing newlines.
     pub input: String,
+    /// The example's values from the `.params` file next to the example file.
+    pub params: Params,
     /// The expected answer for the requested part.
     pub answer: String,
 }
@@ -65,6 +69,7 @@ pub fn example_answer(day: Day, part: u8) -> String {
 pub fn examples(day: Day, part: u8) -> Vec<Example> {
     let mut inputs = inputs(day, part);
     let answers = answers(day, part, inputs.len());
+    let mut params = example_params(day, part, inputs.len());
     assert!(
         !answers.is_empty(),
         "no example has an answer for part {part}: fill in `part{part} = <answer>` or \
@@ -76,6 +81,7 @@ pub fn examples(day: Day, part: u8) -> Vec<Example> {
         .map(|(number, answer)| Example {
             number,
             input: mem::take(&mut inputs[number - 1]),
+            params: mem::take(&mut params[number - 1]),
             answer,
         })
         .collect()
@@ -102,11 +108,11 @@ pub fn assert_answer(answer: &impl Answer, expected: &str) {
 ///
 /// When an example fails, or when [`examples`] panics.
 #[track_caller]
-pub fn assert_examples<A: Answer>(day: Day, part: u8, solve: impl Fn(&str) -> A) {
+pub fn assert_examples<M>(day: Day, part: u8, solve: &impl Part<M>) {
     let examples = examples(day, part);
     let failures: Vec<String> = examples
         .iter()
-        .filter_map(|example| check(example, &solve(&example.input)))
+        .filter_map(|example| check(example, &solve.solve(&example.input, &example.params)))
         .collect();
     assert!(
         failures.is_empty(),
@@ -160,6 +166,17 @@ fn answers(day: Day, part: u8, count: usize) -> BTreeMap<usize, String> {
     match parse_answers(&text, part, count) {
         Ok(answers) => answers,
         Err(err) => panic!("{}: {err}", path.display()),
+    }
+}
+
+/// The parameters for each of the `count` examples for `part`, from the
+/// `.params` file next to the example file; none when it does not exist.
+#[track_caller]
+fn example_params(day: Day, part: u8, count: usize) -> Vec<Params> {
+    let path = day.example_params_path(own_example(day, part));
+    match params::read_examples(&path, count) {
+        Ok(params) => params,
+        Err(err) => panic!("{err}"),
     }
 }
 
@@ -257,6 +274,7 @@ mod tests {
         Example {
             number,
             input: String::new(),
+            params: Params::default(),
             answer: answer.to_owned(),
         }
     }

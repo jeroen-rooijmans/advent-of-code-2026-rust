@@ -74,10 +74,23 @@ impl Day {
         }
     }
 
+    /// Values the real input needs besides its text: `data/inputs/DD.params`
+    /// (not committed)
+    pub fn input_params_path(self) -> PathBuf {
+        self.input_path().with_extension("params")
+    }
+
     /// Expected answers for [`example_path`](Self::example_path):
     /// `data/examples/DD.answers`, or `data/examples/DD-P.answers` (not committed)
     pub fn example_answers_path(self, part: Option<u8>) -> PathBuf {
         self.example_path(part).with_extension("answers")
+    }
+
+    /// Values the examples in [`example_path`](Self::example_path) need
+    /// besides their text: `data/examples/DD.params`, or
+    /// `data/examples/DD-P.params` (not committed)
+    pub fn example_params_path(self, part: Option<u8>) -> PathBuf {
+        self.example_path(part).with_extension("params")
     }
 
     /// `data/puzzles/DD.md` (not committed)

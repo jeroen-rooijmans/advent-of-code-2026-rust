@@ -4,6 +4,7 @@
 //! public so `xtask` shares paths and the output protocol with the binaries.
 
 mod day;
+mod params;
 mod report;
 mod testing;
 
@@ -13,6 +14,7 @@ use std::time::{Duration, Instant};
 use std::{fs, io};
 
 pub use day::{DAYS, Day, ParseDayError, YEAR, data_dir, root_dir};
+pub use params::Params;
 pub use report::{Report, format_duration};
 pub use testing::{Example, assert_answer, assert_examples, example, example_answer, examples};
 
@@ -58,6 +60,13 @@ const BENCH_MAX_RUNS: u32 = 10_000;
 /// and `assert_examples(part, solve)` checks `solve` against all of them.
 /// `example(part)` and `example_answer(part)` give the first example only.
 /// Inputs and examples are passed without trailing newlines.
+///
+/// A part that needs a value the puzzle text gives besides the input, which
+/// differs between the examples and the real input, takes [`Params`] as a
+/// second argument: `fn part_two(input: &str, params: &Params)`. The values
+/// come from `data/inputs/DD.params` and `data/examples/DD.params`
+/// (git-ignored), one `name = value` line each; in the example file
+/// `name-exampleN = …` holds for example N only.
 #[macro_export]
 macro_rules! solution {
     ($day:literal) => {
@@ -65,7 +74,7 @@ macro_rules! solution {
         const DAY: $crate::Day = $crate::Day::new($day);
 
         fn main() {
-            $crate::harness::run(DAY, part_one, part_two);
+            $crate::harness::run(DAY, &part_one, &part_two);
         }
 
         /// The first example input for `part`: `data/examples/DD-P.txt`,
@@ -103,10 +112,41 @@ macro_rules! solution {
         /// `part`; fails while the part is unsolved.
         #[cfg(test)]
         #[track_caller]
-        fn assert_examples<A: $crate::Answer>(part: u8, solve: impl Fn(&str) -> A) {
-            $crate::harness::assert_examples(DAY, part, solve);
+        fn assert_examples<M>(part: u8, solve: impl $crate::harness::Part<M>) {
+            $crate::harness::assert_examples(DAY, part, &solve);
         }
     };
+}
+
+/// A puzzle part: a function `fn(&str) -> A`, or `fn(&str, &Params) -> A` for
+/// a part that needs values from a `.params` file. `Marker` only tells the two
+/// apart and is always inferred.
+pub trait Part<Marker> {
+    type Answer: Answer;
+
+    fn solve(&self, input: &str, params: &Params) -> Self::Answer;
+}
+
+/// The [`Part`] marker for `fn(&str) -> A`.
+pub enum InputOnly {}
+
+/// The [`Part`] marker for `fn(&str, &Params) -> A`.
+pub enum WithParams {}
+
+impl<F: Fn(&str) -> A, A: Answer> Part<(InputOnly, A)> for F {
+    type Answer = A;
+
+    fn solve(&self, input: &str, _params: &Params) -> A {
+        self(input)
+    }
+}
+
+impl<F: Fn(&str, &Params) -> A, A: Answer> Part<(WithParams, A)> for F {
+    type Answer = A;
+
+    fn solve(&self, input: &str, params: &Params) -> A {
+        self(input, params)
+    }
 }
 
 /// A value a puzzle part can return. `()` and `None` mean "not solved yet".
@@ -148,15 +188,15 @@ answer_via_display!(
 /// Runs both parts on `day`'s input and prints answers and runtimes.
 ///
 /// With `--bench` each solved part is repeated and its mean runtime reported.
-pub fn run<A: Answer, B: Answer>(
-    day: Day,
-    part_one: impl Fn(&str) -> A,
-    part_two: impl Fn(&str) -> B,
-) {
+pub fn run<M1, M2>(day: Day, part_one: &impl Part<M1>, part_two: &impl Part<M2>) {
     let path = day.input_path();
     let input = read_trimmed(&path).unwrap_or_else(|err| {
         eprintln!("Cannot read {}: {err}", path.display());
         eprintln!("Run `cargo aoc download {}` first.", day.get());
+        std::process::exit(1);
+    });
+    let params = params::read_input(&day.input_params_path()).unwrap_or_else(|err| {
+        eprintln!("{err}");
         std::process::exit(1);
     });
     let bench = std::env::args().skip(1).any(|arg| arg == "--bench");
@@ -172,8 +212,8 @@ pub fn run<A: Answer, B: Answer>(
             println!("{report}");
         }
     };
-    print(measure(1, &input, part_one, bench));
-    print(measure(2, &input, part_two, bench));
+    print(measure(1, &input, &params, part_one, bench));
+    print(measure(2, &input, &params, part_two, bench));
 }
 
 fn read_trimmed(path: &Path) -> io::Result<String> {
@@ -181,9 +221,9 @@ fn read_trimmed(path: &Path) -> io::Result<String> {
     Ok(text.trim_end_matches('\n').to_owned())
 }
 
-fn measure<A: Answer>(part: u8, input: &str, solve: impl Fn(&str) -> A, bench: bool) -> Report {
+fn measure<M>(part: u8, input: &str, params: &Params, solve: &impl Part<M>, bench: bool) -> Report {
     let start = Instant::now();
-    let answer = solve(black_box(input));
+    let answer = solve.solve(black_box(input), black_box(params));
     let mut elapsed = start.elapsed();
     let answer = answer.to_answer();
 
@@ -194,7 +234,7 @@ fn measure<A: Answer>(part: u8, input: &str, solve: impl Fn(&str) -> A, bench: b
         runs = 0;
         while runs < BENCH_MAX_RUNS && total < BENCH_BUDGET {
             let start = Instant::now();
-            black_box(solve(black_box(input)));
+            black_box(solve.solve(black_box(input), black_box(params)));
             total += start.elapsed();
             runs += 1;
         }

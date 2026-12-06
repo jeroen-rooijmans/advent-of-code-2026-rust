@@ -14,4 +14,4 @@ pub mod harness;
 pub mod parse;
 pub mod point;
 
-pub use harness::{Answer, Day};
+pub use harness::{Answer, Day, Params};
