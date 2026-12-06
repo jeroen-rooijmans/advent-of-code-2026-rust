@@ -10,14 +10,14 @@ Solutions to [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
 | 3 | [Foggy Forest](https://adventofcode.com/2026/day/3) | ⭐⭐ | 1.5 ms |
 | 4 | [Perilous Pier](https://adventofcode.com/2026/day/4) | ⭐⭐ | 2.1 ms |
 | 5 | [Rhythmic Factory](https://adventofcode.com/2026/day/5) | ⭐⭐ | 1.3 ms |
-| 6 |  |  |  |
+| 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | ⭐⭐ | 822.5 µs |
 | 7 |  |  |  |
 | 8 |  |  |  |
 | 9 |  |  |  |
 | 10 |  |  |  |
 | 11 |  |  |  |
 | 12 |  |  |  |
-| | **Total** | **10** | **5.0 ms** |
+| | **Total** | **12** | **5.8 ms** |
 <!-- progress:end -->
 
 ## Daily routine
@@ -54,7 +54,9 @@ src/harness.rs       aoc::solution!, runner, timing (shared with xtask)
 src/bin/DD.rs        one puzzle per file, created by `cargo aoc scaffold`
 data/examples/DD.txt example input(s), separated by `--- example ---` lines (git-ignored)
 data/examples/DD.answers  expected example answers, `part1 = …` or `part1-example2 = …` (git-ignored)
+data/examples/DD.params   values the examples need besides their text, `name = …` (git-ignored)
 data/inputs/DD.txt   personal puzzle input (git-ignored)
+data/inputs/DD.params     values the real input needs besides its text, `name = …` (git-ignored)
 data/puzzles/DD.md   puzzle text as Markdown (git-ignored)
 data/answers/DD.toml accepted and rejected answers (git-ignored)
 data/progress/DD.toml title, solved parts, runtimes; no answers
@@ -98,8 +100,24 @@ that fails. When part 2 has its own examples, put them in `DD-2.txt` with their
 answers in `DD-2.answers`.
 
 For a custom loop, `examples(part)` returns the same examples as
-`Example { number, input, answer }`. `example(part)` and `example_answer(part)`
-give the first example only.
+`Example { number, input, params, answer }`. `example(part)` and
+`example_answer(part)` give the first example only.
+
+Some puzzles state a value besides the input, like a grid size or a step
+count, and the example uses a different one than the real input. Put it in
+`data/inputs/DD.params` and `data/examples/DD.params`, one `name = value` line
+each, and let the part take `Params` as a second argument:
+
+```rust
+fn part_two(input: &str, params: &aoc::Params) -> usize {
+    let [width, height] = params.get("size").uints_array::<usize, _>();
+    ...
+}
+```
+
+`assert_examples(2, part_two)` and `cargo aoc solve` pass the right values. In
+the example file a bare `name` holds for every example, and `name-example2 = …`
+for example 2 only.
 
 ## Setup
 

@@ -1,0 +1,9 @@
+title = "Obscured Airfield"
+
+[part1]
+solved = true
+bench_nanos = 344641
+
+[part2]
+solved = true
+bench_nanos = 477878
