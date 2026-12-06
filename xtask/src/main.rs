@@ -273,11 +273,15 @@ fn submit_answer(day: Day, part: u8, answer: &str, progress: &mut Progress) -> R
     }
     progress.save(day)?;
 
-    if matches!(verdict, Verdict::Correct | Verdict::AlreadySolved) {
-        // Picks up the accepted answer and, after part 1, the text of part 2.
-        download(&client, day)?;
+    match verdict {
+        // After part 1 the page gains the text of part 2; after `AlreadySolved` it shows the
+        // answer we do not have yet. Both need a fresh copy of the page.
+        Verdict::Correct if part == 1 => download(&client, day),
+        Verdict::AlreadySolved => download(&client, day),
+        // After part 2 the puzzle text is unchanged and the answer is already saved.
+        Verdict::Correct => readme::update(),
+        _ => Ok(()),
     }
-    Ok(())
 }
 
 fn all(bench: bool) -> Result<()> {
