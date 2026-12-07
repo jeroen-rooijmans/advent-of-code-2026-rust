@@ -1,0 +1,9 @@
+title = "Lava Flows"
+
+[part1]
+solved = true
+bench_nanos = 134662
+
+[part2]
+solved = true
+bench_nanos = 3264223

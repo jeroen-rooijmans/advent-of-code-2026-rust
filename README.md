@@ -11,13 +11,13 @@ Solutions to [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
 | 4 | [Perilous Pier](https://adventofcode.com/2026/day/4) | ⭐⭐ | 2.1 ms |
 | 5 | [Rhythmic Factory](https://adventofcode.com/2026/day/5) | ⭐⭐ | 1.3 ms |
 | 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | ⭐⭐ | 822.5 µs |
-| 7 |  |  |  |
+| 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | ⭐⭐ | 3.4 ms |
 | 8 |  |  |  |
 | 9 |  |  |  |
 | 10 |  |  |  |
 | 11 |  |  |  |
 | 12 |  |  |  |
-| | **Total** | **12** | **5.8 ms** |
+| | **Total** | **14** | **9.2 ms** |
 <!-- progress:end -->
 
 ## Daily routine
