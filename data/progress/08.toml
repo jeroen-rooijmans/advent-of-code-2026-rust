@@ -1,0 +1,9 @@
+title = "Word Pass"
+
+[part1]
+solved = true
+bench_nanos = 2411
+
+[part2]
+solved = true
+bench_nanos = 1548

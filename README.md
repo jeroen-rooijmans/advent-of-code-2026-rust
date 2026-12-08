@@ -12,12 +12,12 @@ Solutions to [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
 | 5 | [Rhythmic Factory](https://adventofcode.com/2026/day/5) | ⭐⭐ | 1.3 ms |
 | 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | ⭐⭐ | 822.5 µs |
 | 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | ⭐⭐ | 3.4 ms |
-| 8 |  |  |  |
+| 8 | [Word Pass](https://adventofcode.com/2026/day/8) | ⭐⭐ | 4.0 µs |
 | 9 |  |  |  |
 | 10 |  |  |  |
 | 11 |  |  |  |
 | 12 |  |  |  |
-| | **Total** | **14** | **9.2 ms** |
+| | **Total** | **16** | **9.2 ms** |
 <!-- progress:end -->
 
 ## Daily routine
