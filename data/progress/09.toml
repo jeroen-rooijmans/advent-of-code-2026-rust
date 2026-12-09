@@ -1,0 +1,9 @@
+title = "Peaceful Parlor"
+
+[part1]
+solved = true
+bench_nanos = 993167
+
+[part2]
+solved = true
+bench_nanos = 1048049

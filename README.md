@@ -13,11 +13,11 @@ Solutions to [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
 | 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | ⭐⭐ | 822.5 µs |
 | 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | ⭐⭐ | 3.4 ms |
 | 8 | [Word Pass](https://adventofcode.com/2026/day/8) | ⭐⭐ | 4.0 µs |
-| 9 |  |  |  |
+| 9 | [Peaceful Parlor](https://adventofcode.com/2026/day/9) | ⭐⭐ | 2.0 ms |
 | 10 |  |  |  |
 | 11 |  |  |  |
 | 12 |  |  |  |
-| | **Total** | **16** | **9.2 ms** |
+| | **Total** | **18** | **11.2 ms** |
 <!-- progress:end -->
 
 ## Daily routine
