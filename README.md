@@ -10,7 +10,7 @@ Solutions to [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
 | 3 | [Foggy Forest](https://adventofcode.com/2026/day/3) | ⭐⭐ | 1.5 ms |
 | 4 | [Perilous Pier](https://adventofcode.com/2026/day/4) | ⭐⭐ | 2.1 ms |
 | 5 | [Rhythmic Factory](https://adventofcode.com/2026/day/5) | ⭐⭐ | 1.3 ms |
-| 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | ⭐⭐ | 822.5 µs |
+| 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | ⭐⭐ | 781.3 µs |
 | 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | ⭐⭐ | 3.4 ms |
 | 8 | [Word Pass](https://adventofcode.com/2026/day/8) | ⭐⭐ | 4.0 µs |
 | 9 | [Peaceful Parlor](https://adventofcode.com/2026/day/9) | ⭐⭐ | 2.0 ms |
