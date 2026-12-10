@@ -4,12 +4,12 @@
 
 aoc::solution!(6);
 
-use std::collections::hash_map::Entry;
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 
 use aoc::Params;
 use aoc::parse::ParseExt;
 use aoc::point::Point;
+use aoc::search::bfs;
 
 /// Build the light graph from given input.
 fn create_graph(input: &str) -> HashMap<u32, Vec<u32>> {
@@ -26,32 +26,12 @@ fn create_graph(input: &str) -> HashMap<u32, Vec<u32>> {
     graph
 }
 
-/// Breadth-first walk: the number of steps from the nearest of `starting_ids` to every node.
+/// Breadth-first walk: the number of steps from the nearest of `starting_ids` to every light.
 fn breadth_first_walk(
     graph: &HashMap<u32, Vec<u32>>,
     starting_ids: impl IntoIterator<Item = u32>,
 ) -> HashMap<u32, usize> {
-    let mut dist = HashMap::new();
-    let mut queue = VecDeque::new();
-    // Add the corners with distance 0 as the start points for our walk
-    for start in starting_ids {
-        dist.insert(start, 0);
-        queue.push_back(start);
-    }
-    // Loop over the queue untill it's empty
-    while let Some(light) = queue.pop_front() {
-        // next step is one further than the current light
-        let next = dist[&light] + 1;
-        // loop over current neighbours and add to the walk if it hasn't been visited before
-        for &neighbour in &graph[&light] {
-            // The first visit is the shortest, as the queue is in order of distance.
-            if let Entry::Vacant(entry) = dist.entry(neighbour) {
-                entry.insert(next);
-                queue.push_back(neighbour);
-            }
-        }
-    }
-    dist
+    bfs(starting_ids, |light| graph[&light].iter().copied())
 }
 
 fn part_one(input: &str) -> Option<u32> {
