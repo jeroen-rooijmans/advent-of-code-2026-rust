@@ -14,10 +14,10 @@ Solutions to [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
 | 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | ⭐⭐ | 3.4 ms |
 | 8 | [Word Pass](https://adventofcode.com/2026/day/8) | ⭐⭐ | 4.0 µs |
 | 9 | [Peaceful Parlor](https://adventofcode.com/2026/day/9) | ⭐⭐ | 2.0 ms |
-| 10 |  |  |  |
+| 10 | [Icy Expanse](https://adventofcode.com/2026/day/10) | ⭐⭐ | 38.1 ms |
 | 11 |  |  |  |
 | 12 |  |  |  |
-| | **Total** | **18** | **11.2 ms** |
+| | **Total** | **20** | **49.3 ms** |
 <!-- progress:end -->
 
 ## Daily routine

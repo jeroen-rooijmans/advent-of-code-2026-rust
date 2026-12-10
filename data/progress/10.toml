@@ -1,0 +1,9 @@
+title = "Icy Expanse"
+
+[part1]
+solved = true
+bench_nanos = 211110
+
+[part2]
+solved = true
+bench_nanos = 37843532
