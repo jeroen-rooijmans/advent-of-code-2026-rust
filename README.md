@@ -15,9 +15,9 @@ Solutions to [Advent of Code 2026](https://adventofcode.com/2026) in Rust.
 | 8 | [Word Pass](https://adventofcode.com/2026/day/8) | ⭐⭐ | 4.0 µs |
 | 9 | [Peaceful Parlor](https://adventofcode.com/2026/day/9) | ⭐⭐ | 2.0 ms |
 | 10 | [Icy Expanse](https://adventofcode.com/2026/day/10) | ⭐⭐ | 38.1 ms |
-| 11 |  |  |  |
+| 11 | [Sprawling Warehouse](https://adventofcode.com/2026/day/11) | ⭐⭐ | 20.9 ms |
 | 12 |  |  |  |
-| | **Total** | **20** | **49.3 ms** |
+| | **Total** | **22** | **70.2 ms** |
 <!-- progress:end -->
 
 ## Daily routine

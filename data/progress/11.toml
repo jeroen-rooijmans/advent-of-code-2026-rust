@@ -1,0 +1,9 @@
+title = "Sprawling Warehouse"
+
+[part1]
+solved = true
+bench_nanos = 26212
+
+[part2]
+solved = true
+bench_nanos = 20886536
